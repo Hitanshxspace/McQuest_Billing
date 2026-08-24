@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>McQUEST - Indian POS Billing System</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+  <!-- QR Code Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #f7f4ea;
+      --red-main: #8a1414;
+      --gold-accent: #fbc02d;
+      --green-dark: #2a3a23;
+      --panel-bg: #ffffff;
+      --whatsapp-green: #25D366;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Chakra Petch', sans-serif;
+      background-color: var(--bg-color);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: row;
+      gap: 30px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    /* POS INTERFACE */
+    .pos-section {
+      flex: 1.5;
+      background: var(--panel-bg);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .logo-badge {
+      display: inline-block;
+      background: linear-gradient(145deg, #a81c1c, #6b0c0c);
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      border: 2px solid var(--gold-accent);
+      color: var(--gold-accent);
+      font-size: 38px;
+      font-weight: bold;
+      line-height: 56px;
+      margin-bottom: 8px;
+    }
+
+    .brand-title {
+      font-size: 28px;
+      color: var(--green-dark);
+      letter-spacing: 1px;
+    }
+
+    .gta-tag {
+      background: var(--gold-accent);
+      color: #000;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid #000;
+      vertical-align: middle;
+    }
+
+    .slogan {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--green-dark);
+      margin-top: 4px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--green-dark);
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-family: inherit;
+    }
+
+    .category-title {
+      font-size: 14px;
+      color: var(--red-main);
+      border-bottom: 2px solid var(--gold-accent);
+      padding-bottom: 4px;
+      margin: 16px 0 8px 0;
+      text-transform: uppercase;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .menu-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fafafa;
+    }
+
+    .menu-card h4 { font-size: 13px; color: var(--green-dark); }
+    .menu-card .price { color: var(--red-main); font-weight: bold; margin-bottom: 6px; font-size: 14px; }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      background: var(--green-dark);
+      color: white;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .qty-btn:hover { background: var(--red-main); }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: 1px;
+      font-weight: bold;
+      color: white;
+    }
+    .btn-print { background: var(--green-dark); }
+    .btn-print:hover { background: var(--red-main); }
+    .btn-wa { background: var(--whatsapp-green); color: #fff; }
+    .btn-wa:hover { opacity: 0.9; }
+
+    /* RECEIPT DISPLAY */
+    .receipt-section {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .receipt {
+      background: #fff;
+      width: 100%;
+      max-width: 360px;
+      padding: 20px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 13px;
+      color: #111;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      border-top: 6px solid var(--red-main);
+    }
+
+    .receipt-header { text-align: center; margin-bottom: 12px; }
+    .receipt-header h2 { font-family: 'Chakra Petch', sans-serif; font-size: 22px; color: var(--green-dark); }
+    .receipt-divider { border-top: 1px dashed #333; margin: 10px 0; }
+
+    .receipt-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .receipt-table th { border-bottom: 1px dashed #333; padding-bottom: 4px; }
+    .receipt-table td { padding: 4px 0; }
+    .text-right { text-align: right; }
+
+    .qr-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 15px;
+    }
+
+    #qrcode img { margin-top: 8px; }
+
+    @media (max-width: 850px) {
+      .container { flex-direction: column; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- POS CONTROLS -->
+  <div class="pos-section">
+    <div class="brand-header">
+      <div class="logo-badge">M</div>
+      <div class="brand-title">McQUEST <span class="gta-tag">GTA EDITION</span></div>
+      <div class="slogan">EAT. EXPLORE. UNLOCK.</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="input-group">
+        <label for="custName">CUSTOMER NAME</label>
+        <input type="text" id="custName" value="Carl Johnson">
+      </div>
+      <div class="input-group">
+        <label for="custPhone">CUSTOMER WHATSAPP (WITH COUNTRY CODE)</label>
+        <input type="text" id="custPhone" placeholder="919876543210" value="91">
+      </div>
+    </div>
+
+    <!-- DISPLAY FULL MENU BY CATEGORIES -->
+    <div id="fullMenuContainer"></div>
+
+    <div class="btn-group">
+      <button class="btn-action btn-print" onclick="generateReceipt()">UPDATE RECEIPT</button>
+      <button class="btn-action btn-wa" onclick="sendToWhatsApp()">SEND BILL TO WHATSAPP</button>
+    </div>
+  </div>
+
+  <!-- THERMAL RECEIPT DISPLAY -->
+  <div class="receipt-section">
+    <div class="receipt">
+      <div class="receipt-header">
+        <h2>McQUEST</h2>
+        <p>GTA EDITION - EAT & UNLOCK</p>
+        <p id="r-date"></p>
+      </div>
+
+      <div class="receipt-divider"></div>
+      <p><strong>ORDER #:</strong> <span id="r-order">#0000</span></p>
+      <p><strong>NAME:</strong> <span id="r-name">Carl Johnson</span></p>
+      <p><strong>PHONE:</strong> <span id="r-phone">N/A</span></p>
+      <div class="receipt-divider"></div>
+
+      <table class="receipt-table">
+        <thead>
+          <tr>
+            <th>QTY</th>
+            <th>ITEM</th>
+            <th class="text-right">AMT</th>
+          </tr>
+        </thead>
+        <tbody id="r-items"></tbody>
+      </table>
+
+      <div class="receipt-divider"></div>
+
+      <p class="text-right">SUBTOTAL: ₹<span id="r-subtotal">0.00</span></p>
+      <p class="text-right">CGST+SGST (5%): ₹<span id="r-tax">0.00</span></p>
+      <p class="text-right" style="font-size: 15px; font-weight: bold;">TOTAL: ₹<span id="r-total">0.00</span></p>
+
+      <div class="receipt-divider"></div>
+
+      <div class="qr-container">
+        <p style="font-size: 10px; font-weight: bold;">SCAN TO START MISSION</p>
+        <div id="qrcode"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Mission Target URL
+  const QUEST_URL = "https://phenomenal-axolotl-013167.netlify.app/";
+
+  // Complete McDonald's India Menu Items and INR Prices
+  const fullMenu = [
+    {
+      category: "Veg Burgers",
+      items: [
+        { id: 101, name: "McAloo Tikki Burger", price: 79 },
+        { id: 102, name: "McVeggie Burger", price: 159 },
+        { id: 103, name: "McSpicy Paneer Burger", price: 225 },
+        { id: 104, name: "Veg Maharaja Mac", price: 235 },
+        { id: 105, name: "Signature 7 Veggies Burger", price: 205 },
+        { id: 106, name: "McCheese Burger Veg", price: 269 }
+      ]
+    },
+    {
+      category: "Non-Veg Burgers",
+      items: [
+        { id: 201, name: "McEgg Burger", price: 75 },
+        { id: 202, name: "Chicken Surprise Burger", price: 79 },
+        { id: 203, name: "McChicken Burger", price: 159 },
+        { id: 204, name: "McSpicy Chicken Burger", price: 235 },
+        { id: 205, name: "Chicken Maharaja Mac", price: 285 },
+        { id: 206, name: "McCheese Burger Chicken", price: 295 }
+      ]
+    },
+    {
+      category: "Wraps & Snacks",
+      items: [
+        { id: 301, name: "Veg Pizza McPuff", price: 69 },
+        { id: 302, name: "Fries (Regular)", price: 85 },
+        { id: 303, name: "Fries (Large)", price: 145 },
+        { id: 304, name: "Classic Cheese Fries", price: 165 },
+        { id: 305, name: "6 Pc Chicken McNuggets", price: 199 },
+        { id: 306, name: "Big Spicy Paneer Wrap", price: 249 },
+        { id: 307, name: "Big Spicy Chicken Wrap", price: 269 }
+      ]
+    },
+    {
+      category: "Desserts & McCafé",
+      items: [
+        { id: 401, name: "Soft Serve Cone", price: 49 },
+        { id: 402, name: "Hot Fudge Sundae", price: 69 },
+        { id: 403, name: "McFlurry Oreo (M)", price: 135 },
+        { id: 404, name: "Coke / Fanta / Sprite (L)", price: 105 },
+        { id: 405, name: "Cappuccino (S)", price: 175 },
+        { id: 406, name: "Chocolate Shake", price: 189 }
+      ]
+    }
+  ];
+
+  const quantities = { 101: 1, 301: 1, 303: 1 }; // Initial sample cart selection
+
+  function renderMenu() {
+    const container = document.getElementById("fullMenuContainer");
+    let html = "";
+
+    fullMenu.forEach(cat => {
+      html += `<div class="category-title">${cat.category}</div><div class="menu-grid">`;
+      cat.items.forEach(item => {
+        if (!(item.id in quantities)) quantities[item.id] = 0;
+        html += `
+          <div class="menu-card">
+            <div>
+              <h4>${item.name}</h4>
+              <div class="price">₹${item.price.toFixed(2)}</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+              <span id="qty-${item.id}">${quantities[item.id]}</span>
+              <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    });
+
+    container.innerHTML = html;
+  }
+
+  function updateQty(id, change) {
+    if (quantities[id] + change >= 0) {
+      quantities[id] += change;
+      document.getElementById(`qty-${id}`).innerText = quantities[id];
+    }
+  }
+
+  function getSelectedItems() {
+    let selected = [];
+    let subtotal = 0;
+
+    fullMenu.forEach(cat => {
+      cat.items.forEach(item => {
+        const qty = quantities[item.id];
+        if (qty > 0) {
+          const lineTotal = qty * item.price;
+          subtotal += lineTotal;
+          selected.push({ ...item, qty, lineTotal });
+        }
+      });
+    });
+
+    const tax = subtotal * 0.05;
+    const total = subtotal + tax;
+    return { selected, subtotal, tax, total };
+  }
+
+  function generateReceipt() {
+    const name = document.getElementById("custName").value || "Guest";
+    const phone = document.getElementById("custPhone").value || "N/A";
+    
+    document.getElementById("r-name").innerText = name;
+    document.getElementById("r-phone").innerText = phone;
+    document.getElementById("r-date").innerText = new Date().toLocaleString('en-IN');
+    document.getElementById("r-order").innerText = "#" + Math.floor(1000 + Math.random() * 9000);
+
+    const { selected, subtotal, tax, total } = getSelectedItems();
+    const itemsTbody = document.getElementById("r-items");
+    itemsTbody.innerHTML = "";
+
+    if (selected.length === 0) {
+      itemsTbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:15px 0;">No items selected</td></tr>`;
+    } else {
+      selected.forEach(item => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${item.qty}x</td>
+          <td>${item.name}</td>
+          <td class="text-right">₹${item.lineTotal.toFixed(2)}</td>
+        `;
+        itemsTbody.appendChild(row);
+      });
+    }
+
+    document.getElementById("r-subtotal").innerText = subtotal.toFixed(2);
+    document.getElementById("r-tax").innerText = tax.toFixed(2);
+    document.getElementById("r-total").innerText = total.toFixed(2);
+
+    // QR Code generation
+    const qrContainer = document.getElementById("qrcode");
+    qrContainer.innerHTML = "";
+    new QRCode(qrContainer, {
+      text: QUEST_URL,
+      width: 95,
+      height: 95
+    });
+  }
+
+  function sendToWhatsApp() {
+    const phone = document.getElementById("custPhone").value.replace(/\D/g, '');
+    if (!phone || phone.length < 10) {
+      alert("Please enter a valid customer phone number with country code (e.g., 919876543210).");
+      return;
+    }
+
+    const name = document.getElementById("custName").value || "Customer";
+    const { selected, total } = getSelectedItems();
+
+    if (selected.length === 0) {
+      alert("Please select at least one item before sending the bill.");
+      return;
+    }
+
+    let message = `*--- McQUEST (GTA EDITION) RECEIPT ---*\n`;
+    message += `*Customer:* ${name}\n`;
+    message += `*Date:* ${new Date().toLocaleString('en-IN')}\n\n`;
+    message += `*ITEMS ORDERED:*\n`;
+
+    selected.forEach(item => {
+      message += `• ${item.qty}x ${item.name} - ₹${item.lineTotal.toFixed(2)}\n`;
+    });
+
+    message += `\n*TOTAL AMOUNT:* ₹${total.toFixed(2)}\n\n`;
+    message += `*START YOUR GTA QUEST HERE:* ${QUEST_URL}`;
+
+    const waUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank');
+  }
+
+  // Initialize
+  renderMenu();
+  generateReceipt();
+</script>
+
+</body>
+</html>
